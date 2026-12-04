@@ -114,9 +114,7 @@
       risks: ai ? (ai.potential_risks || []).map(stripRefs) : null,
       recs: ai ? ai.recommendations.map((r) => ({ action: stripRefs(r.action), priority: r.priority, days: r.deadline_days, title: stripRefs(r.title || ''),
         group: ['ЦБД', 'ТЭД', 'Бусад'].includes(r.group) ? r.group : /ТЭД/.test(r.action || '') ? 'ТЭД' : /ЦБД/.test(r.action || '') ? 'ЦБД' : 'Бусад',
-        norms: [] })) : null,   // зөвлөмжийн мөрөнд дугаар гаргахгүй; норм заалтын бүрэн текст доорх тусдаа хэсэгт
-      // Холбогдох норм заалт: [{ title: 'БҮЛЭГ 1. …', sections: [{ label: 'ЦБД 1.7.31', blocks: [{ t, n, text, subs, more, nums }] }] }]
-      normGroups: (ai && Array.isArray(ai.normGroups)) ? ai.normGroups : [],
+        norms: [] })) : null,   // зөвлөмжийн мөрөнд дугаар гаргахгүй; норм заалтын текстийг тайланд оруулахгүй
       toVerify: ai ? ai.to_verify || [] : [],
       conclusion: ai ? stripRefs(ai.conclusion) : '',
       ai: Boolean(ai),
@@ -161,13 +159,9 @@
   .cover .t { position:absolute; left:15.5%; top:21%; right:32%; color:#1d2f6f; font-size:25pt; line-height:1.25; }
   .cover .l { position:absolute; left:15.5%; top:33%; color:#1d2f6f; font-size:12pt; }
   .cover .n { position:absolute; left:15.5%; top:36.5%; right:40%; color:#1d2f6f; font-size:20pt; }
-  .cover .c { position:absolute; left:11%; color:#fff; font-size:9.5pt; }
   h2 { font-size:12pt; color:#1d2f6f; margin:20px 0 10px; text-transform:uppercase; text-align:center; letter-spacing:.3px; }
   h2 + p, h2 + table { break-before:avoid; }
   .rg { font-weight:bold; margin:12px 0 6px; text-align:justify; }
-  .nch { font-weight:bold; color:#1d2f6f; margin:12px 0 4px; } .nlb { font-weight:bold; margin:10px 0 4px; break-after:avoid; }
-  .nli { padding-left:7mm; text-indent:-7mm; text-align:justify; margin:0 0 4px; } .nli.nmore { text-indent:0; }
-  ul.nsub { margin:0 0 4px 7mm; padding-left:6mm; } ul.nsub li { text-align:justify; margin-bottom:3px; } .ntb { font-style:italic; color:#666; }
   ul.recs { margin:0 0 8px 0; padding-left:22px; } ul.recs li { margin-bottom:6px; text-align:justify; break-inside:avoid; }
   div.keep > ul { margin-bottom:0; } div.keep + ul { margin-top:6px; } li { break-inside:avoid; }
   p { text-align:justify; margin:0 0 8px; }
@@ -202,9 +196,6 @@
   <div class="t">${esc(ORG.title)}</div>
   <div class="l">Эрсдэлийн үнэлгээний объект:</div>
   <div class="n">${esc(o.name)}</div>
-  <div class="c" style="top:86.3%">Утас: ${esc(ORG.phone)}</div>
-  <div class="c" style="top:90.3%">И-мэйл: ${esc(ORG.email)}</div>
-  <div class="c" style="top:94.7%;right:8%">${esc(ORG.address)}</div>
 </section>
 <div class="page">
 <div class="keep"><h2>1. Үзлэг хийсэн үндэслэл</h2><p>${esc(t.basis)}</p></div>
@@ -234,9 +225,6 @@ ${m.recs && m.recs.length ? groupRecs(m.recs).map((grp, gi) => {
   return `<div class="keep"><p class="rg">${gi + 1}. ${esc(grp.title)}:</p><ul class="recs">${li(grp.items[0])}</ul></div>`
     + (grp.items.length > 1 ? `<ul class="recs">${grp.items.slice(1).map(li).join('')}</ul>` : '');
 }).join('') + `<p>${esc(ORG.recClosing)}</p>` : `<p class="todo">${TODO}</p>`}
-${m.normGroups.length ? `<h2>Холбогдох норм заалт</h2>${m.normGroups.map((ch) => `<p class="nch">${esc(ch.title)}</p>${ch.sections.map((s) => `<div class="nsec"><p class="nlb">${esc(s.label)}</p>${s.blocks.map((b) =>
-  b.t === 'li' ? `<p class="nli">${esc(b.n)}. ${esc(b.text)}</p>${b.subs ? `<ul class="nsub">${b.subs.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${(b.more || []).map((x) => `<p class="nli nmore">${esc(x)}</p>`).join('')}`
-  : b.t === 'table' ? `<p class="ntb">Хүснэгт ${esc(b.nums.join(', '))} — эх баримтаас үзнэ үү.</p>` : `<p>${esc(b.text)}</p>`).join('')}</div>`).join('')}`).join('')}` : ''}
 <div class="sign"><p>Бэлтгэсэн:</p><p>${esc(t.contact)}</p><p>${esc(t.sign)}</p></div>
 </div>
 ${m.photos.length || m.docs.length ? `<div class="appx"><h2>Хавсралт</h2>
@@ -332,10 +320,6 @@ window.addEventListener('load', function () { (document.fonts ? document.fonts.r
       new D.Paragraph({ children: [run('Эрсдэлийн үнэлгээний объект:', { size: 24, color: NAVY })], spacing: { after: 120 }, indent: ind }),
       new D.Paragraph({ children: [run(o.name, { size: 40, color: NAVY })], indent: { left: 1840, right: 4700 }, spacing: { after: 0 } }),
     );
-    const contact = [`Утас: ${ORG.phone}`, `И-мэйл: ${ORG.email}`, ORG.address];
-    coverKids.push(new D.Paragraph({ children: [], spacing: { before: Math.max(600, 9180 - Math.ceil(o.name.length / 22) * 560) } }));
-    // Нүүрний зураг дээрх утас, и-мэйл, хаягийн дүрс тэмдэгтэй нэг мөрөнд таарахаар зайг тохируулсан
-    contact.forEach((c, i) => coverKids.push(new D.Paragraph({ children: [run(c, { size: 19, color: 'FFFFFF' })], indent: { left: 1300, right: 900 }, spacing: { after: [420, 590, 0][i] } })));
 
     // ---- агуулга ----
     const info = [['Объектын нэр', o.name], ['Байршил', o.location], ['Тоног төхөөрөмж / зориулалт', o.equipment],
@@ -392,24 +376,6 @@ window.addEventListener('load', function () { (document.fonts ? document.fonts.r
       });
       K.push(para(ORG.recClosing, { before: 160 }));
     } else K.push(todo());
-    // ---- Холбогдох норм заалт: БҮЛЭГ → заалт → дугаарласан хэсэг, дэд жагсаалт ----
-    if (m.normGroups.length) {
-      K.push(h2('Холбогдох норм заалт'));
-      m.normGroups.forEach((ch) => {
-        K.push(new D.Paragraph({ keepNext: true, spacing: { before: 160, after: 80 }, children: [run(ch.title, { bold: true, color: NAVY })] }));
-        ch.sections.forEach((s) => {
-          K.push(new D.Paragraph({ keepNext: true, spacing: { before: 120, after: 60 }, children: [run(s.label, { bold: true })] }));
-          s.blocks.forEach((b) => {
-            if (b.t === 'li') {
-              K.push(new D.Paragraph({ alignment: D.AlignmentType.JUSTIFIED, indent: { left: 400, hanging: 400 }, tabStops: [{ type: D.TabStopType.LEFT, position: 400 }], spacing: { after: 60, line: 288 }, children: [run(`${b.n}.\t${b.text}`)] }));
-              (b.subs || []).forEach((x) => K.push(new D.Paragraph({ bullet: { level: 1 }, alignment: D.AlignmentType.JUSTIFIED, spacing: { after: 40, line: 288 }, children: [run(x)] })));
-              (b.more || []).forEach((x) => K.push(new D.Paragraph({ alignment: D.AlignmentType.JUSTIFIED, indent: { left: 400 }, spacing: { after: 60, line: 288 }, children: [run(x)] })));
-            } else if (b.t === 'table') K.push(new D.Paragraph({ spacing: { after: 60 }, children: [run(`Хүснэгт ${b.nums.join(', ')} — эх баримтаас үзнэ үү.`, { italics: true, color: '666666' })] }));
-            else K.push(new D.Paragraph({ alignment: D.AlignmentType.JUSTIFIED, spacing: { after: 60, line: 288 }, children: [run(b.text)] }));
-          });
-        });
-      });
-    }
     // Гарын үсгийн хэсэг: хүрээгүй хөвөгч хүснэгт — сүүлийн хуудасны зүүн доод буланд (захын зайн доод хил)
     const none = { style: D.BorderStyle.NONE, size: 0, color: 'FFFFFF' };
     K.push(new D.Table({
