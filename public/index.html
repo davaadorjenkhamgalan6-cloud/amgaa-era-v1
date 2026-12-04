@@ -2155,8 +2155,6 @@ function reportModel(a) {
     else note = 'Оноо AI дүгнэлт гаргаснаас хойш өөрчлөгдсөн тул тайланд AI-ийн текстийг оруулсангүй. AI агентаар дахин дүгнэлт гаргана уу.';
   } else note = 'AI дүгнэлт хараахан гараагүй тул эрсдэл, зөвлөмжийн хэсгийг тайланд хоосон үлдээлээ.';
   repMsg(note ? `<div class="msg warn">${esc(note)}</div>` : '');
-  // Зөвлөмжид холбогдох норм заалтыг бүлэг, дэс дараагаар цэгцэлж тайланд оруулна
-  if (ai && ai.norms && ai.norms.length && window.NormFmt) ai = { ...ai, normGroups: window.NormFmt.groups(ai.norms) };
   return EraReport.buildModel(insp, INDICATORS, ai, a);
 }
 function loadScript(src) {
